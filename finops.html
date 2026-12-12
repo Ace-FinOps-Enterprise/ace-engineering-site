@@ -86,14 +86,14 @@
       "Resource": "arn:aws:iam::*:role/FinOpsAuditorReadOnly",
       "Condition": {
         "StringEquals": {
-          "aws:ResourceOrgID": "\<your-lt;your-organization-id\id>"gt;"
+          "aws:ResourceOrgID": "&lt;your-organization-id&gt;"
         }
       }
     },
     {
       "Effect": "Allow",
       "Action": "s3:PutObject",
-      "Resource": "\<your-lt;your-deliverables-bucket-arn\arn>/*gt;/*"
+      "Resource": "&lt;your-deliverables-bucket-arn&gt;/*"
     }
   ]
 }</pre>
