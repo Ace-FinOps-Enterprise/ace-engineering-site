@@ -1,0 +1,38 @@
+[
+  {
+    "Account_ID":"111111111111",
+    "Region":"us-east-1",
+    "Resource_ID":"vol-1",
+    "Resource_Type":"gp3 (100 GB)",
+    "Monthly_Waste":8.0,
+    "Department":"Untagged",
+    "Remediation_Action":"Review manually; report-only"
+  },
+  {
+    "Account_ID":"111111111111",
+    "Region":"us-east-1",
+    "Resource_ID":"eipalloc-1",
+    "Resource_Type":"Elastic IP (Unassociated)",
+    "Monthly_Waste":3.65,
+    "Department":"Untagged",
+    "Remediation_Action":"Review manually; report-only"
+  },
+  {
+    "Account_ID":"111111111111",
+    "Region":"us-east-1",
+    "Resource_ID":"nat-1",
+    "Resource_Type":"NAT Gateway (Low Traffic, <1 MB\/7 days)",
+    "Monthly_Waste":32.85,
+    "Department":"Untagged",
+    "Remediation_Action":"Review manually; report-only"
+  },
+  {
+    "Account_ID":"111111111111",
+    "Region":"us-east-1",
+    "Resource_ID":"old-pg",
+    "Resource_Type":"Older RDS engine for review (v12.4); cost not estimated",
+    "Monthly_Waste":0.0,
+    "Department":"Untagged",
+    "Remediation_Action":"Review engine lifecycle and billing manually; report-only"
+  }
+]

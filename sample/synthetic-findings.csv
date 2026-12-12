@@ -1,0 +1,5 @@
+Account_ID,Region,Resource_ID,Resource_Type,Monthly_Waste,Department,Remediation_Action
+111111111111,us-east-1,vol-1,gp3 (100 GB),8.0,Untagged,Review manually; report-only
+111111111111,us-east-1,eipalloc-1,Elastic IP (Unassociated),3.65,Untagged,Review manually; report-only
+111111111111,us-east-1,nat-1,"NAT Gateway (Low Traffic, <1 MB/7 days)",32.85,Untagged,Review manually; report-only
+111111111111,us-east-1,old-pg,Older RDS engine for review (v12.4); cost not estimated,0.0,Untagged,Review engine lifecycle and billing manually; report-only

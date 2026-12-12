@@ -38,7 +38,7 @@
           <p class="card-label">How we build</p>
           <ul class="check-list">
             <li>Read-only access where the task allows it</li>
-            <li>Reviewable reports and remediation output</li>
+            <li>Reviewable reports, with scope stated by edition</li>
             <li>Documentation-first, asynchronous support</li>
             <li>No tracking or data-collection forms on this site</li>
           </ul>
@@ -52,16 +52,19 @@
         <h2>Two tools, each with a specific job</h2>
         <div class="product-grid">
           <article class="product featured">
-            <div class="product-top"><span class="icon" aria-hidden="true">◎</span><span class="status available">Lite edition public</span></div>
+            <div class="product-top"><span class="icon" aria-hidden="true">◎</span><span class="status available">PyPI package public</span></div>
             <h3>AWS FinOps Auditor</h3>
-            <p>A read-only auditor for common sources of AWS waste, including orphaned resources, unattached Elastic IPs, idle NAT gateways, idle compute, and older RDS configurations that can drive extended-support charges.</p>
+            <p><strong>PyPI CLI, separate from the Marketplace edition:</strong> a read-only single-account scan you run with your own credentials. It collects EC2, EBS, Elastic IPs, NAT gateways, and RDS, plus public-exposure and encryption findings. Cost figures are estimates for review, not AWS billing data.</p>
+            <p><code>pip install aws-finops-auditor</code></p>
             <ul>
-              <li>Free Lite edition for single-account review and CSV analysis</li>
-              <li>Commercial work focused on multi-account scanning and client-ready reporting</li>
-              <li>Executive reporting and remediation output intended for human review before changes are made</li>
+              <li><a href="https://pypi.org/project/aws-finops-auditor/">Free single-account scan on PyPI</a></li>
+              <li><a href="finops.html#sample">Synthetic sample report</a> and <a href="finops.html#permissions">exact IAM policies by product</a></li>
+              <li><a href="https://aisser.gumroad.com/l/krgac">Paid CLI license and the $149 / 30-day findings guarantee on Gumroad</a> (see that page for its terms)</li>
+              <li><a href="finops.html#free-aws">Why not just use free AWS tools?</a></li>
             </ul>
-            <p class="note">An AWS Marketplace edition is in preparation and is not currently available there.</p>
-            <a class="text-link" href="https://github.com/Ace7-coder/aws-finops-auditor-lite">View the public Lite repository <span aria-hidden="true">→</span></a>
+            <p><strong>AWS Marketplace edition, in preparation and not listed:</strong> a report-only ECS Fargate container planned at $999 / 12 months per AWS organization. Exactly four checks across configured accounts and regions: available/unattached EBS volumes; unassociated Elastic IPs; NAT gateways under 1 MB combined traffic over 7 days; and older PostgreSQL/MySQL RDS engine versions flagged for review, with RDS cost not estimated. It deletes and modifies nothing and generates no remediation script. PDF, CSV, and JSON go to a private S3 bucket in the buyer's account.</p>
+            <p class="note">The Marketplace edition is not currently available. Default scan regions in its template are us-east-1, us-east-2, and us-west-2; regions are set at deploy time.</p>
+            <a class="text-link" href="finops.html">Scope, sample, permissions, and FAQ <span aria-hidden="true">→</span></a>
           </article>
 
           <article class="product">
