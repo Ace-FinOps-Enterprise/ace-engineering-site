@@ -16,17 +16,19 @@
 <p><a href="https://pypi.org/project/aws-finops-auditor/">PyPI package</a> · <a href="https://aisser.gumroad.com/l/krgac">Paid CLI license and $149 / 30-day findings guarantee</a> (terms on Gumroad). Cost figures are estimates for review, not AWS billing data. In the CLI, older RDS engines carry a flat estimate; billing and extended-support eligibility are not read, so confirm both in AWS before acting.</p>
 
 <h2>AWS Marketplace container: in preparation, not listed</h2>
-<p>Planned price $999 / 12 months per AWS organization; consultants need one license per client organization. Report-only ECS Fargate container, run on demand. Exactly four checks in configured accounts and regions: available/unattached EBS volumes; unassociated Elastic IPs; NAT gateways with under 1 MB combined traffic over 7 days; older PostgreSQL/MySQL RDS engine versions flagged for review, RDS cost not estimated. No idle-compute check, no remediation script, nothing deleted or modified. Executive PDF, CSV, and JSON are written to a private S3 bucket in the buyer's account. Flat estimates are not AWS billing. Failed accounts or checks are logged and skipped; if Organizations listing fails, the code warns and audits only the current account. Default regions are us-east-1, us-east-2, and us-west-2.</p>
-<p>Before any future purchase, expect setup: an AWS Organizations management or delegated-administrator account, a read-only role in member accounts, and Fargate networking with outbound HTTPS. There is no UI or schedule.</p>
+<p>Planned price $999 / 12 months per AWS organization; consultants need one license per client organization. Report-only ECS Fargate container, run on demand. Exactly four checks in configured accounts and regions: available/unattached EBS volumes, each enriched with snapshot present, absent, or unknown, the latest own-account snapshot and its age, and owner tag; unassociated Elastic IPs (flat estimate $3.65/month); NAT gateways with under 1 MB combined traffic over 7 days (flat estimate $32.85/month); older PostgreSQL/MySQL RDS engine versions flagged for review, RDS cost not estimated. Snapshot data enriches the EBS check; it is not a fifth check, a snapshot-cost check, or a delete-safe verdict, and unknown is never delete-safe. No idle-compute check, no remediation script, nothing deleted or modified. Executive PDF, CSV, and JSON, plus <code>scan_coverage.json</code>, are written to a unique per-run folder in a private S3 bucket in the buyer's account, so a later run never overwrites an earlier one. Flat estimates are not AWS billing. Failed accounts or checks are logged, recorded in the coverage file, and skipped; if Organizations listing fails, the code warns, records the fallback in coverage, and audits only the current account. Default regions are us-east-1, us-east-2, and us-west-2 only, so set your regions at deploy time.</p>
+<p>Before any future purchase, expect setup: an AWS Organizations management or delegated-administrator account, the AWS License Manager service-linked role in the deployment account, the supplied six-read read-only role in member accounts, and Fargate networking with outbound HTTPS. The license is checked out in us-east-1 regardless of deployment region. One license unit allows one run at a time; runs are supported up to 60 minutes, so contact support before deploying in a very large organization. There is no UI or schedule. See the <a href="deployment-guide.html">deployment guide</a>.</p>
+<p>Live tested December 12, 2026, with the 1.1.0 image and templates: a us-east-2 retest, and a 3-account organization proof in which 2 accounts were scanned, the management account was intentionally left without the member role and reported skipped in coverage, and a seeded finding in the second scanned account appeared in the reports. That does not prove deployment in a buyer management account or performance at large organization scale.</p>
 
 <h2 id="sample">Synthetic sample report</h2>
-<p><strong>Synthetic sample data, not a customer account.</strong> Account 111111111111 and resource IDs vol-1, eipalloc-1, nat-1, and old-pg are made up. These files show the Marketplace four-check, report-only output shape.</p>
+<p><strong>Synthetic sample data, not a customer account.</strong> Account 111111111111 and the resource IDs are made up. These files show the Marketplace 1.1.0 four-check, report-only output shape, including EBS snapshot enrichment and scan coverage.</p>
 <ul><li><a href="sample/synthetic-executive-report.pdf">Synthetic executive PDF</a></li>
 <li><a href="sample/synthetic-findings.csv">Synthetic findings CSV</a></li>
-<li><a href="sample/synthetic-findings.json">Synthetic findings JSON</a></li></ul>
+<li><a href="sample/synthetic-findings.json">Synthetic findings JSON</a></li>
+<li><a href="sample/synthetic-scan_coverage.json">Synthetic scan_coverage.json</a></li></ul>
 
 <h2 id="permissions">Exact IAM policies and network behavior</h2>
-<p>Checked against the application code on December 11, 2026. Resource is <code>*</code> where these describe, metric, pricing, organization, identity, and license calls are used; the Marketplace template scopes role assumption and S3 writing as shown.</p>
+<p>Marketplace policies checked exactly against the 1.1.0 CloudFormation templates on December 12, 2026; CLI policy checked against the application code on December 11, 2026. Resource is <code>*</code> where these describe, metric, pricing, organization, identity, and license calls are used; the Marketplace template scopes role assumption and S3 writing as shown.</p>
 <h3>PyPI CLI live scan</h3><pre>{
   "Version": "2012-10-17",
   "Statement": [
@@ -53,6 +55,7 @@
       "Effect": "Allow",
       "Action": [
         "ec2:DescribeVolumes",
+        "ec2:DescribeSnapshots",
         "ec2:DescribeAddresses",
         "ec2:DescribeNatGateways",
         "cloudwatch:GetMetricStatistics",
@@ -69,6 +72,7 @@
       "Effect": "Allow",
       "Action": [
         "ec2:DescribeVolumes",
+        "ec2:DescribeSnapshots",
         "ec2:DescribeAddresses",
         "ec2:DescribeNatGateways",
         "cloudwatch:GetMetricStatistics",
@@ -76,6 +80,7 @@
         "organizations:ListAccounts",
         "sts:GetCallerIdentity",
         "license-manager:CheckoutLicense",
+        "license-manager:ExtendLicenseConsumption",
         "license-manager:CheckInLicense"
       ],
       "Resource": "*"
@@ -97,11 +102,11 @@
     }
   ]
 }</pre>
-<p>The separate ECS execution role uses AWS's managed <code>AmazonECSTaskExecutionRolePolicy</code> to pull the image and write container logs. In Marketplace mode the application code calls AWS APIs only: License Manager entitlement checkout/check-in, Organizations, STS, EC2, CloudWatch, RDS, and S3 for the buyer's deliverables bucket. It does not call Gumroad in that mode, and the container application code contains no analytics or telemetry. Container logs go to the buyer's CloudWatch log group. This edition has not yet had a live end-to-end AWS test, which is one reason it is not listed.</p>
+<p>The separate ECS execution role uses AWS's managed <code>AmazonECSTaskExecutionRolePolicy</code> to pull the image and write container logs. In Marketplace mode the application code calls AWS APIs only: License Manager entitlement checkout, extend, and check-in in us-east-1 (checkout at launch, an extend every 15 minutes while the run lasts, check-in at exit), Organizations, STS, EC2, CloudWatch, RDS, and S3 for the buyer's deliverables bucket. It does not call Gumroad in that mode, and the container application code contains no analytics or telemetry. Container logs go to the buyer's CloudWatch log group. Version 1.1.0 was live tested December 12, 2026 as described above; the edition is still in preparation and not listed yet. The member role above is <code>FinOpsAuditorReadOnly</code>, trusting only the exact ECS task role ARN supplied at deploy time, with a 3600-second maximum session. The report bucket the template creates blocks all public access and uses AES256 server-side encryption by default.</p>
 
 <h2 id="free-aws">Why not just use free AWS tools?</h2>
 <p>Often, you should. AWS Cost Optimization Hub and Compute Optimizer cover unattached EBS and unused NAT gateways at no additional charge, IPAM Public IP Insights covers unassociated Elastic IPs, and older RDS versions appear in AWS recommendations in some form. AWS's NAT check is also more conservative than ours: a longer zero-traffic window with route-table and standby protection, versus our 7-day under-1-MB threshold, which can flag a month-end or standby gateway. If those tools are enabled and someone works the dashboards, this auditor may add little.</p>
-<p>The narrower job here is one consolidated, reviewable report without a vendor SaaS account: the CLI runs locally for one account, and the planned Marketplace container runs in the buyer's ECS with a read-only member role, report-only output, PDF/CSV/JSON in the buyer's private S3, and a flat per-organization price. Detection is not unique, estimates are not billing, and every finding needs human review.</p>
+<p>The narrower job here is one consolidated, reviewable report without a vendor SaaS account: the CLI runs locally for one account, and the planned Marketplace container runs in the buyer's ECS with a read-only member role, report-only output, PDF/CSV/JSON plus scan coverage in the buyer's private S3, and a flat per-organization price. Detection is not unique, estimates are not billing, and every finding needs human review.</p>
 <p>Questions: <a href="support.html">support</a> or <a href="mailto:support@aceengineeringsoftware.com">support@aceengineeringsoftware.com</a>. Async only; no live demos or sales calls.</p>
 </div></main>
 <footer><div class="wrap footer-row"><p>© 2026 Ace Engineering</p><p><a href="support.html">Support</a> <span aria-hidden="true">·</span> <a href="privacy.html">Privacy and security</a></p></div></footer>
